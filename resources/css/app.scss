@@ -1,0 +1,1060 @@
+﻿// ---------------------------------------------------------------------------
+// SplitHere theme: Bootstrap 5 with a softer, rounder look and a dark mode.
+// ---------------------------------------------------------------------------
+
+$primary: #4f46e5;
+$success: #16a34a;
+$danger: #e11d48;
+$info: #0ea5e9;
+$warning: #f59e0b;
+
+$body-bg: #f4f5fb;
+$body-bg-dark: #0f1220;
+$body-secondary-bg-dark: #1a1e30;
+$body-tertiary-bg-dark: #161a2b;
+$border-color-dark: #2a3047;
+
+$font-family-sans-serif: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+$headings-font-weight: 700;
+$font-size-base: 0.95rem;
+
+$border-radius: 0.65rem;
+$border-radius-sm: 0.45rem;
+$border-radius-lg: 0.9rem;
+
+$card-border-width: 0;
+$card-border-radius: 1rem;
+$card-cap-bg: transparent;
+$card-spacer-y: 1.1rem;
+$card-spacer-x: 1.25rem;
+
+$btn-font-weight: 600;
+$input-focus-box-shadow: 0 0 0 0.25rem rgba(79, 70, 229, 0.18);
+$form-select-focus-box-shadow: $input-focus-box-shadow;
+$table-cell-padding-y: 0.8rem;
+$table-cell-padding-x: 0.9rem;
+$progress-bar-bg: $primary;
+
+@import 'bootstrap/scss/bootstrap';
+
+:root {
+    --sh-gradient: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+    --sh-shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 4px 14px rgba(16, 24, 40, 0.06);
+}
+
+[data-bs-theme='dark'] {
+    --sh-gradient: linear-gradient(135deg, #4338ca 0%, #6d28d9 100%);
+    --sh-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 4px 14px rgba(0, 0, 0, 0.3);
+}
+
+body {
+    min-height: 100vh;
+}
+
+.card {
+    box-shadow: var(--sh-shadow);
+}
+
+.card-header,
+.card-footer {
+    background: transparent;
+    border-color: var(--bs-border-color-translucent);
+}
+
+.card-header {
+    font-weight: 600;
+    padding-top: 0.95rem;
+    padding-bottom: 0.95rem;
+}
+
+// Navigation ---------------------------------------------------------------
+
+.app-nav {
+    background: rgba(var(--bs-body-bg-rgb), 0.85);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+}
+
+.brand-mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.6rem;
+    background: var(--sh-gradient);
+    color: #fff;
+    font-weight: 800;
+    font-size: 1rem;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.02em;
+}
+
+// Avatars ------------------------------------------------------------------
+
+.avatar {
+    --size: 2rem;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    color: #fff;
+    font-size: calc(var(--size) * 0.4);
+    font-weight: 700;
+    line-height: 1;
+    user-select: none;
+}
+
+.avatar-stack .avatar {
+    border: 2px solid var(--bs-body-bg);
+    margin-left: -0.5rem;
+
+    &:first-child {
+        margin-left: 0;
+    }
+}
+
+// Hero banner on top of a group -------------------------------------------
+
+.hero {
+    position: relative;
+    overflow: hidden;
+    padding: 1.5rem;
+    border-radius: 1.1rem;
+    background: var(--sh-gradient);
+    color: #fff;
+    box-shadow: 0 10px 30px rgba(79, 70, 229, 0.25);
+
+    &::after {
+        content: '';
+        position: absolute;
+        right: -3rem;
+        top: -3rem;
+        width: 12rem;
+        height: 12rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+        pointer-events: none;
+    }
+
+    .text-hero-muted {
+        color: rgba(255, 255, 255, 0.78);
+    }
+
+    .btn-hero {
+        background: rgba(255, 255, 255, 0.16);
+        border-color: rgba(255, 255, 255, 0.25);
+        color: #fff;
+
+        &:hover,
+        &:focus {
+            background: rgba(255, 255, 255, 0.28);
+            color: #fff;
+        }
+    }
+
+    .dropdown-menu {
+        --bs-dropdown-color: var(--bs-body-color);
+    }
+}
+
+// Stat tiles ---------------------------------------------------------------
+
+.stat-tile {
+    height: 100%;
+    padding: 1rem 1.15rem;
+    border-radius: 1rem;
+    background: var(--bs-body-bg);
+    box-shadow: var(--sh-shadow);
+
+    .stat-label {
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--bs-secondary-color);
+    }
+
+    .stat-value {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+    }
+}
+
+// Lists and tables ---------------------------------------------------------
+
+.table {
+    --bs-table-bg: transparent;
+}
+
+.table-soft {
+    --bs-table-bg: var(--bs-tertiary-bg);
+    font-size: 0.78rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--bs-secondary-color);
+
+    th {
+        font-weight: 700;
+        border-bottom: 0;
+    }
+}
+
+.balance-pill {
+    display: inline-block;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+
+    &.is-positive {
+        background: rgba(var(--bs-success-rgb), 0.14);
+        color: var(--bs-success-text-emphasis);
+    }
+
+    &.is-negative {
+        background: rgba(var(--bs-danger-rgb), 0.14);
+        color: var(--bs-danger-text-emphasis);
+    }
+
+    &.is-zero {
+        background: var(--bs-tertiary-bg);
+        color: var(--bs-secondary-color);
+    }
+}
+
+.cat-icon {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.7rem;
+    background: rgba(var(--bs-primary-rgb), 0.1);
+    font-size: 1.1rem;
+}
+
+.pay-arrow {
+    color: var(--bs-secondary-color);
+    font-weight: 700;
+}
+
+.group-card {
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(16, 24, 40, 0.12);
+    }
+
+    .group-card-accent {
+        height: 0.35rem;
+        border-radius: 1rem 1rem 0 0;
+        background: var(--sh-gradient);
+    }
+}
+
+// Forms --------------------------------------------------------------------
+
+.form-control,
+.form-select {
+    border-color: var(--bs-border-color);
+}
+
+.form-label {
+    font-weight: 600;
+    font-size: 0.88rem;
+}
+
+// Auth pages ---------------------------------------------------------------
+
+.auth-wrap {
+    min-height: calc(100vh - 14rem);
+    display: flex;
+    align-items: center;
+}
+
+.auth-aside {
+    border-radius: 1.1rem;
+    padding: 2.5rem;
+    background: var(--sh-gradient);
+    color: #fff;
+    height: 100%;
+
+    ul {
+        padding-left: 1.1rem;
+        margin: 0;
+    }
+
+    li {
+        margin-bottom: 0.5rem;
+        color: rgba(255, 255, 255, 0.88);
+    }
+}
+
+// Floating "add expense" button on phones ----------------------------------
+
+.fab {
+    position: fixed;
+    right: 1.1rem;
+    bottom: 1.1rem;
+    z-index: 1030;
+    display: none;
+    padding: 0.85rem 1.25rem;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(79, 70, 229, 0.45);
+}
+
+@include media-breakpoint-down(md) {
+    .fab {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    .hero {
+        padding: 1.15rem;
+    }
+}
+
+// Printing -----------------------------------------------------------------
+
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    .card {
+        box-shadow: none;
+    }
+
+    .fab {
+        display: none !important;
+    }
+}
+
+// Show the sun in light mode and the moon in dark mode.
+.theme-icon-dark {
+    display: none;
+}
+
+[data-bs-theme='dark'] {
+    .theme-icon-light {
+        display: none;
+    }
+
+    .theme-icon-dark {
+        display: inline;
+    }
+}
+
+// Mobile -------------------------------------------------------------------
+// Below 768px the wide tables become stacked cards: one card per row, with each cell labelled.
+
+@include media-breakpoint-down(md) {
+    body {
+        font-size: 0.93rem;
+    }
+
+    main.container {
+        padding-bottom: 6rem !important;
+    }
+
+    .hero .btn {
+        flex: 1 1 auto;
+    }
+
+    .hero .dropdown {
+        flex: 0 0 auto;
+    }
+
+    .stat-tile .stat-value {
+        font-size: 1.2rem;
+    }
+
+    .btn {
+        min-height: 2.5rem;
+    }
+
+    .form-control,
+    .form-select {
+        min-height: 2.75rem;
+        font-size: 1rem; // stops iOS zooming into inputs
+    }
+
+    .table-cards {
+        thead {
+            display: none;
+        }
+
+        tbody,
+        tr,
+        td {
+            display: block;
+            width: 100%;
+        }
+
+        tr {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--bs-border-color-translucent);
+
+            &:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        td {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.2rem 0;
+            border: 0;
+            text-align: right !important;
+
+            &[data-label]::before {
+                content: attr(data-label);
+                flex: none;
+                font-size: 0.75rem;
+                font-weight: 700;
+                letter-spacing: 0.04em;
+                text-transform: uppercase;
+                color: var(--bs-secondary-color);
+            }
+
+            &.cell-title {
+                display: block;
+                text-align: left !important;
+                font-size: 1.02rem;
+                padding-bottom: 0.4rem;
+            }
+
+            &.cell-actions {
+                justify-content: flex-start;
+                padding-top: 0.5rem;
+            }
+
+            &[colspan] {
+                display: block;
+                text-align: center !important;
+            }
+        }
+    }
+
+    .dropdown-menu {
+        max-width: calc(100vw - 2rem);
+    }
+
+    .app-nav .container {
+        padding-left: 0.9rem;
+        padding-right: 0.9rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+// Step headings in the expense form -----------------------------------------
+
+.step-title {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+}
+
+.step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--sh-gradient);
+    color: #fff;
+    font-size: 0.85rem;
+}
+
+.more-options {
+    border: 1px dashed var(--bs-border-color);
+    border-radius: var(--bs-border-radius-lg);
+    padding: 0.85rem 1rem;
+
+    summary {
+        cursor: pointer;
+    }
+}
+
+// Quick section links under the group banner --------------------------------
+
+.section-nav {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    scrollbar-width: none;
+
+    a {
+        flex: none;
+        padding: 0.4rem 0.9rem;
+        border-radius: 999px;
+        background: var(--bs-body-bg);
+        box-shadow: var(--sh-shadow);
+        color: var(--bs-body-color);
+        font-size: 0.88rem;
+        font-weight: 600;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--bs-primary);
+            color: #fff;
+        }
+    }
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+[id] {
+    scroll-margin-top: 5rem;
+}
+
+.quick-note {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: var(--bs-border-radius-lg);
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.1), rgba(236, 72, 153, 0.08));
+    font-size: 0.9rem;
+}
+
+// ---------------------------------------------------------------------------
+// Gradient palette
+//   primary  indigo -> violet -> pink     (main actions, banner)
+//   ocean    sky -> indigo                (neutral info)
+//   fresh    emerald -> teal -> sky       (money coming back, success)
+//   sunset   rose -> orange               (money owed, danger)
+//   amber    amber -> orange              (waiting, warnings)
+// ---------------------------------------------------------------------------
+
+:root {
+    --g-primary: linear-gradient(135deg, #4f46e5 0%, #7c3aed 55%, #db2777 100%);
+    --g-ocean: linear-gradient(135deg, #0ea5e9 0%, #4f46e5 100%);
+    --g-fresh: linear-gradient(135deg, #10b981 0%, #14b8a6 50%, #0ea5e9 100%);
+    --g-sunset: linear-gradient(135deg, #f43f5e 0%, #f97316 100%);
+    --g-amber: linear-gradient(135deg, #f59e0b 0%, #f97316 100%);
+    --sh-gradient: var(--g-primary);
+}
+
+[data-bs-theme='dark'] {
+    --g-primary: linear-gradient(135deg, #4338ca 0%, #6d28d9 55%, #be185d 100%);
+    --sh-gradient: var(--g-primary);
+}
+
+// Soft coloured glow behind the whole app.
+body {
+    background-color: var(--bs-body-bg);
+    background-image:
+        radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.16), transparent 60%),
+        radial-gradient(50rem 36rem at 110% 0%, rgba(236, 72, 153, 0.11), transparent 60%),
+        radial-gradient(50rem 40rem at 50% 120%, rgba(14, 165, 233, 0.12), transparent 60%);
+    background-attachment: fixed;
+}
+
+[data-bs-theme='dark'] body {
+    background-image:
+        radial-gradient(60rem 40rem at -10% -10%, rgba(99, 102, 241, 0.22), transparent 60%),
+        radial-gradient(50rem 36rem at 110% 0%, rgba(219, 39, 119, 0.16), transparent 60%),
+        radial-gradient(50rem 40rem at 50% 120%, rgba(14, 165, 233, 0.14), transparent 60%);
+}
+
+// Gradient buttons ----------------------------------------------------------
+
+.btn-primary,
+.btn-success,
+.btn-danger,
+.btn-warning {
+    border: 0;
+    color: #fff;
+    transition: filter 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: #fff;
+        filter: brightness(1.08);
+        transform: translateY(-1px);
+    }
+
+    &:active {
+        transform: translateY(0);
+    }
+
+    &:disabled {
+        filter: grayscale(0.4);
+    }
+}
+
+.btn-primary {
+    background: var(--g-primary);
+    box-shadow: 0 6px 16px rgba(124, 58, 237, 0.3);
+}
+
+.btn-success {
+    background: var(--g-fresh);
+    box-shadow: 0 6px 16px rgba(16, 185, 129, 0.28);
+}
+
+.btn-danger {
+    background: var(--g-sunset);
+    box-shadow: 0 6px 16px rgba(244, 63, 94, 0.28);
+}
+
+.btn-warning {
+    background: var(--g-amber);
+}
+
+.btn-outline-primary {
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-bg: transparent;
+
+    &:hover {
+        color: #fff;
+        border-color: transparent;
+        background: var(--g-primary);
+    }
+}
+
+.btn-light.text-primary {
+    font-weight: 700;
+}
+
+// Navigation ---------------------------------------------------------------
+
+.app-nav {
+    position: sticky;
+    border-bottom: 0;
+
+    &::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 3px;
+        background: var(--g-primary);
+    }
+}
+
+.navbar-brand {
+    background: var(--g-primary);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+}
+
+.navbar-brand .brand-mark {
+    -webkit-text-fill-color: #fff;
+}
+
+// Banner --------------------------------------------------------------------
+
+.hero {
+    background: var(--g-primary);
+    box-shadow: 0 14px 34px rgba(124, 58, 237, 0.3);
+
+    &::before {
+        content: '';
+        position: absolute;
+        left: -4rem;
+        bottom: -6rem;
+        width: 14rem;
+        height: 14rem;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.08);
+        pointer-events: none;
+    }
+}
+
+.auth-aside {
+    background: var(--g-primary);
+    box-shadow: 0 14px 34px rgba(124, 58, 237, 0.3);
+}
+
+// Stat tiles: each gets its own colour ---------------------------------------
+
+.stat-tile {
+    position: relative;
+    overflow: hidden;
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 4px;
+        background: var(--g-primary);
+    }
+
+    .stat-value {
+        background: var(--g-primary);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+}
+
+.col-6:nth-child(2) > .stat-tile {
+    &::before,
+    .stat-value {
+        background-image: var(--g-ocean);
+    }
+}
+
+.col-6:nth-child(3) > .stat-tile {
+    &::before,
+    .stat-value {
+        background-image: var(--g-fresh);
+    }
+}
+
+.col-6:nth-child(4) > .stat-tile {
+    &::before,
+    .stat-value {
+        background-image: var(--g-amber);
+    }
+}
+
+.stat-tile .stat-value {
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+// Balance pills ---------------------------------------------------------------
+
+.balance-pill {
+    &.is-positive {
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(14, 165, 233, 0.14));
+    }
+
+    &.is-negative {
+        background: linear-gradient(135deg, rgba(244, 63, 94, 0.18), rgba(249, 115, 22, 0.14));
+    }
+}
+
+// Progress bars -------------------------------------------------------------
+
+.progress {
+    --bs-progress-bg: var(--bs-tertiary-bg);
+}
+
+.progress-bar {
+    background: var(--g-primary);
+    border-radius: 999px;
+
+    &.bg-success {
+        background: var(--g-fresh) !important;
+    }
+
+    &.bg-info {
+        background: var(--g-ocean) !important;
+    }
+}
+
+// Cards ---------------------------------------------------------------------
+
+.balance-card {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.12), rgba(236, 72, 153, 0.09));
+    border: 1px solid rgba(124, 58, 237, 0.18);
+}
+
+.card-header {
+    position: relative;
+}
+
+.group-card:hover {
+    box-shadow: 0 16px 34px rgba(124, 58, 237, 0.2);
+}
+
+.cat-icon {
+    background: linear-gradient(135deg, rgba(79, 70, 229, 0.14), rgba(236, 72, 153, 0.12));
+}
+
+.section-nav a:hover {
+    background: var(--g-primary);
+}
+
+.badge.text-bg-warning {
+    background: var(--g-amber) !important;
+    color: #fff !important;
+}
+
+.badge.text-bg-primary {
+    background: var(--g-primary) !important;
+}
+
+.form-check-input:checked {
+    background-color: var(--bs-primary);
+    border-color: var(--bs-primary);
+}
+
+.btn-check:checked + .btn-outline-primary {
+    background: var(--g-primary);
+    border-color: transparent;
+    color: #fff;
+}
+
+// ---------------------------------------------------------------------------
+// Floating "add expense" button (bottom left, every screen size)
+// ---------------------------------------------------------------------------
+
+.fab {
+    position: fixed;
+    left: 1.1rem;
+    right: auto;
+    bottom: 1.1rem;
+    z-index: 1030;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 3.7rem;
+    height: 3.7rem;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--g-primary);
+    box-shadow: 0 10px 26px rgba(124, 58, 237, 0.5);
+    color: #fff;
+    font-size: 2.1rem;
+    font-weight: 300;
+    line-height: 1;
+    text-decoration: none;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus-visible {
+        color: #fff;
+        transform: scale(1.08);
+        box-shadow: 0 14px 32px rgba(124, 58, 237, 0.6);
+    }
+
+    // The words appear beside the icon on hover/focus (desktop).
+    &::after {
+        content: attr(data-label);
+        position: absolute;
+        left: calc(100% + 0.6rem);
+        padding: 0.3rem 0.7rem;
+        border-radius: 0.5rem;
+        background: var(--bs-body-color);
+        color: var(--bs-body-bg);
+        font-size: 0.82rem;
+        font-weight: 600;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.15s ease;
+    }
+
+    &:hover::after,
+    &:focus-visible::after {
+        opacity: 1;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Notification bell
+// ---------------------------------------------------------------------------
+
+.bell-count {
+    position: absolute;
+    top: -0.45rem;
+    right: -0.45rem;
+    min-width: 1.15rem;
+    height: 1.15rem;
+    padding: 0 0.25rem;
+    border-radius: 999px;
+    background: var(--g-sunset);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.15rem;
+    text-align: center;
+}
+
+.bell-menu {
+    width: 22rem;
+    max-width: calc(100vw - 1.5rem);
+    overflow: hidden;
+    border-radius: 1rem;
+}
+
+.bell-list {
+    max-height: 22rem;
+    overflow-y: auto;
+
+    &.bell-list-page {
+        max-height: none;
+    }
+}
+
+.bell-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--bs-border-color-translucent);
+    color: var(--bs-body-color);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+
+    &:last-child {
+        border-bottom: 0;
+    }
+
+    &:hover {
+        background: var(--bs-tertiary-bg);
+    }
+
+    &.is-unread {
+        background: linear-gradient(90deg, rgba(79, 70, 229, 0.1), rgba(236, 72, 153, 0.05));
+        box-shadow: inset 3px 0 0 #7c3aed;
+    }
+
+    .bell-icon {
+        flex: none;
+        font-size: 1.3rem;
+        line-height: 1.4;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Whole-app mobile polish
+// ---------------------------------------------------------------------------
+
+img,
+svg {
+    max-width: 100%;
+}
+
+.card-body,
+.list-group-item,
+.alert {
+    overflow-wrap: anywhere;
+}
+
+@include media-breakpoint-down(md) {
+    // On a phone the bell menu is a sheet pinned under the navbar rather than hanging off the button.
+    .app-nav .dropdown {
+        position: static;
+    }
+
+    .bell-menu {
+        position: absolute !important;
+        left: 0.75rem !important;
+        right: 0.75rem !important;
+        top: 100% !important;
+        width: auto;
+        max-width: none;
+        transform: none !important;
+    }
+
+    .navbar-brand {
+        font-size: 1.05rem;
+    }
+
+    h1,
+    .h1,
+    .h2,
+    .h3 {
+        font-size: 1.35rem;
+    }
+
+    .hero h1 {
+        font-size: 1.5rem;
+    }
+
+    .stat-tile {
+        padding: 0.8rem 0.9rem;
+    }
+
+    .dropdown-menu {
+        font-size: 1rem;
+    }
+
+    .dropdown-item {
+        padding-top: 0.6rem;
+        padding-bottom: 0.6rem;
+    }
+
+    .section-nav a {
+        padding: 0.5rem 1rem;
+    }
+
+    .quick-note .btn {
+        width: 100%;
+    }
+
+    .pagination {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    // Space so the floating button never sits on the last row of content.
+    main.container {
+        padding-bottom: 7rem !important;
+    }
+
+    .fab {
+        width: 3.5rem;
+        height: 3.5rem;
+        bottom: 0.9rem;
+        left: 0.9rem;
+
+        &::after {
+            display: none;
+        }
+    }
+}
+
+@include media-breakpoint-down(sm) {
+    .app-nav .btn,
+    .app-nav .navbar-brand {
+        white-space: nowrap;
+    }
+
+    .app-nav .container {
+        gap: 0.5rem;
+    }
+
+    .hero {
+        border-radius: 0.9rem;
+    }
+
+    .auth-wrap {
+        min-height: auto;
+        padding-top: 1rem;
+    }
+
+    .modal-dialog,
+    .toast-container {
+        max-width: 100%;
+    }
+}
+
+@media print {
+    .app-nav,
+    .fab {
+        display: none !important;
+    }
+}
