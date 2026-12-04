@@ -43,7 +43,7 @@ class AuthTest extends TestCase
 
     public function test_registering_creates_a_hashed_account_and_signs_in(): void
     {
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000001',
             'name' => 'Priyank',
             'email' => 'priyank@example.com',
             'password' => 'secret-pass-1',
@@ -62,7 +62,7 @@ class AuthTest extends TestCase
      */
     public static function badRegistrations(): array
     {
-        $valid = ['name' => 'A', 'email' => 'a@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1'];
+        $valid = ['phone' => '9876501234', 'name' => 'A', 'email' => 'a@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1'];
 
         return [
             'no name' => [array_merge($valid, ['name' => '']), 'name'],
@@ -85,7 +85,7 @@ class AuthTest extends TestCase
     {
         User::factory()->create(['email' => 'taken@example.com']);
 
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000002',
             'name' => 'Other',
             'email' => 'taken@example.com',
             'password' => 'secret-pass-1',
@@ -138,13 +138,29 @@ class AuthTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
+    public function test_the_mobile_number_is_required_cleaned_and_unique(): void
+    {
+        $base = ['name' => 'P', 'email' => 'p@example.com', 'password' => 'secret-pass-1', 'password_confirmation' => 'secret-pass-1'];
+
+        $this->post(route('register'), $base)->assertSessionHasErrors('phone');
+        $this->post(route('register'), [...$base, 'phone' => '12345'])->assertSessionHasErrors('phone');
+        $this->post(route('register'), [...$base, 'phone' => 'abcdefghij'])->assertSessionHasErrors('phone');
+
+        $this->post(route('register'), [...$base, 'phone' => '+91 98765-43210'])->assertSessionHasNoErrors();
+        $this->assertSame('+919876543210', User::where('email', 'p@example.com')->firstOrFail()->phone);
+        $this->post(route('logout'));
+
+        $this->post(route('register'), [...$base, 'email' => 'q@example.com', 'phone' => '+91 98765 43210'])->assertSessionHasErrors('phone');
+        $this->get(route('register'))->assertSee('Mobile number');
+    }
+
     public function test_a_six_digit_password_is_allowed_but_five_is_not(): void
     {
-        $this->post(route('register'), ['name' => 'Six', 'email' => 'six@example.com', 'password' => '123456', 'password_confirmation' => '123456'])
+        $this->post(route('register'), ['phone' => '9000000003', 'name' => 'Six', 'email' => 'six@example.com', 'password' => '123456', 'password_confirmation' => '123456'])
             ->assertSessionHasNoErrors()->assertRedirect(route('groups.index'));
         $this->post(route('logout'));
 
-        $this->post(route('register'), ['name' => 'Five', 'email' => 'five@example.com', 'password' => '12345', 'password_confirmation' => '12345'])
+        $this->post(route('register'), ['phone' => '9000000004', 'name' => 'Five', 'email' => 'five@example.com', 'password' => '12345', 'password_confirmation' => '12345'])
             ->assertSessionHasErrors('password');
     }
 

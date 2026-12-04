@@ -33,6 +33,12 @@
                             <label class="form-label">Email</label>
                             <input type="email" value="{{ $user->email }}" class="form-control" disabled>
                         </div>
+                        <div class="mb-3">
+                            <label for="phone" class="form-label">Mobile number</label>
+                            <input type="tel" inputmode="tel" name="phone" id="phone" value="{{ old('phone', $user->phone) }}" autocomplete="tel" required placeholder="98765 43210"
+                                   class="form-control @error('phone') is-invalid @enderror">
+                            @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
                         <button class="btn btn-primary">Save profile</button>
                     </form>
                 </div>

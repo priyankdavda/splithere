@@ -55,7 +55,7 @@ class ProfileAndNotificationTest extends TestCase
 
     public function test_name_and_photo_can_be_changed_and_the_photo_is_served_to_signed_in_users(): void
     {
-        $this->actingAs($this->alice)->put(route('profile.update'), [
+        $this->actingAs($this->alice)->put(route('profile.update'), ['phone' => '9876543210',
             'name' => 'Alice Sharma',
             'photo' => UploadedFile::fake()->image('me.jpg'),
         ])->assertRedirect(route('profile.edit'));
@@ -74,15 +74,15 @@ class ProfileAndNotificationTest extends TestCase
 
     public function test_replacing_or_removing_the_photo_deletes_the_old_file(): void
     {
-        $this->actingAs($this->alice)->put(route('profile.update'), ['name' => 'Alice', 'photo' => UploadedFile::fake()->image('a.jpg')]);
+        $this->actingAs($this->alice)->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alice', 'photo' => UploadedFile::fake()->image('a.jpg')]);
         $first = $this->alice->fresh()->photo_path;
 
-        $this->put(route('profile.update'), ['name' => 'Alice', 'photo' => UploadedFile::fake()->image('b.png')]);
+        $this->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alice', 'photo' => UploadedFile::fake()->image('b.png')]);
         $second = $this->alice->fresh()->photo_path;
         Storage::disk('local')->assertMissing($first);
         Storage::disk('local')->assertExists($second);
 
-        $this->put(route('profile.update'), ['name' => 'Alice', 'remove_photo' => '1']);
+        $this->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alice', 'remove_photo' => '1']);
         $this->assertNull($this->alice->fresh()->photo_path);
         Storage::disk('local')->assertMissing($second);
         $this->get(route('users.photo', $this->alice))->assertNotFound();
@@ -90,19 +90,19 @@ class ProfileAndNotificationTest extends TestCase
 
     public function test_bad_photos_and_empty_names_are_refused(): void
     {
-        $this->actingAs($this->alice)->put(route('profile.update'), ['name' => 'Alice', 'photo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])
+        $this->actingAs($this->alice)->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alice', 'photo' => UploadedFile::fake()->create('x.pdf', 10, 'application/pdf')])
             ->assertSessionHasErrors('photo');
-        $this->put(route('profile.update'), ['name' => 'Alice', 'photo' => UploadedFile::fake()->image('huge.jpg')->size(3000)])
+        $this->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alice', 'photo' => UploadedFile::fake()->image('huge.jpg')->size(3000)])
             ->assertSessionHasErrors('photo');
-        $this->put(route('profile.update'), ['name' => ''])->assertSessionHasErrors('name');
+        $this->put(route('profile.update'), ['phone' => '9876543210', 'name' => ''])->assertSessionHasErrors('name');
     }
 
     public function test_a_new_name_is_carried_into_groups_unless_it_clashes(): void
     {
-        $this->actingAs($this->alice)->put(route('profile.update'), ['name' => 'Alicia']);
+        $this->actingAs($this->alice)->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Alicia']);
         $this->assertSame('Alicia', $this->aliceMember->fresh()->name);
 
-        $this->put(route('profile.update'), ['name' => 'Bob']);
+        $this->put(route('profile.update'), ['phone' => '9876543210', 'name' => 'Bob']);
         $this->assertSame('Alicia', $this->aliceMember->fresh()->name);
         $this->assertSame('Bob', $this->alice->fresh()->name);
     }
@@ -129,7 +129,7 @@ class ProfileAndNotificationTest extends TestCase
 
     public function test_registering_with_an_optional_photo(): void
     {
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000005',
             'name' => 'Dev', 'email' => 'dev@example.com',
             'password' => 'a-strong-pass-123', 'password_confirmation' => 'a-strong-pass-123',
             'photo' => UploadedFile::fake()->image('dev.png'),
@@ -139,14 +139,14 @@ class ProfileAndNotificationTest extends TestCase
         Storage::disk('local')->assertExists($dev->photo_path);
 
         auth()->logout();
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000006',
             'name' => 'No Photo', 'email' => 'nophoto@example.com',
             'password' => 'a-strong-pass-123', 'password_confirmation' => 'a-strong-pass-123',
         ])->assertRedirect(route('groups.index'));
         $this->assertNull(User::where('email', 'nophoto@example.com')->firstOrFail()->photo_path);
 
         auth()->logout();
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000007',
             'name' => 'Bad', 'email' => 'bad@example.com',
             'password' => 'a-strong-pass-123', 'password_confirmation' => 'a-strong-pass-123',
             'photo' => UploadedFile::fake()->create('virus.exe', 5, 'application/x-msdownload'),

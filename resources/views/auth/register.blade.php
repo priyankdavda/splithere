@@ -32,6 +32,12 @@
                             @error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
                         <div class="mb-3">
+                            <label for="phone" class="form-label">Mobile number</label>
+                            <input type="tel" inputmode="tel" name="phone" id="phone" value="{{ old('phone') }}" autocomplete="tel" required placeholder="98765 43210"
+                                   class="form-control @error('phone') is-invalid @enderror">
+                            @error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                        </div>
+                        <div class="mb-3">
                             <label for="password" class="form-label">Password</label>
                             <input type="password" name="password" id="password" autocomplete="new-password" required
                                    class="form-control @error('password') is-invalid @enderror">

@@ -232,7 +232,7 @@ class CollaborationTest extends TestCase
 
         $this->get(route('groups.join.show', $token))->assertRedirect(route('login'));
 
-        $this->post(route('register'), [
+        $this->post(route('register'), ['phone' => '9000000008',
             'name' => 'Dev',
             'email' => 'dev@example.com',
             'password' => 'a-strong-pass-123',
