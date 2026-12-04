@@ -15,9 +15,12 @@ class ExpenseGroupPolicy
         return $group->hasAccess($user);
     }
 
+    /**
+     * Only the person who created the group can change its name, description or currency.
+     */
     public function update(User $user, ExpenseGroup $group): bool
     {
-        return $group->hasAccess($user);
+        return $group->isOwnedBy($user);
     }
 
     /**

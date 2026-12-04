@@ -182,9 +182,9 @@ class CurrencyAndRecurringTest extends TestCase
 
         $this->delete(route('groups.expenses.destroy', [$this->group, $template]));
 
-        $this->assertModelMissing($template);
+        $this->assertSoftDeleted($template);
         $copy = Expense::firstOrFail();
-        $this->assertNull($copy->recurring_source_id);
+        $this->assertSame($template->id, $copy->recurring_source_id);
         $this->artisan('expenses:post-recurring')->expectsOutput('Posted 0 repeating expense(s).');
     }
 }

@@ -27,8 +27,10 @@
                         <li><h6 class="dropdown-header">Export CSV</h6></li>
                         <li><a class="dropdown-item" href="{{ route('groups.export', [$group, 'type' => 'expenses']) }}">All expenses</a></li>
                         <li><a class="dropdown-item" href="{{ route('groups.export', [$group, 'type' => 'balances']) }}">Balances</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item" href="{{ route('groups.edit', $group) }}">Edit group</a></li>
+                        @if ($isOwner)
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item" href="{{ route('groups.edit', $group) }}">Edit group</a></li>
+                        @endif
                     </ul>
                 </div>
             </div>
@@ -370,6 +372,8 @@
                                 <td class="text-end text-nowrap cell-actions">
                                     @if ($isOwner || $expense->wasCreatedBy(auth()->user()))
                                         <a href="{{ route('groups.expenses.edit', [$group, $expense]) }}" class="btn btn-sm btn-outline-secondary">Edit</a>
+                                    @endif
+                                    @if ($expense->canBeDeletedBy(auth()->user(), $isOwner))
                                         <form method="POST" action="{{ route('groups.expenses.destroy', [$group, $expense]) }}" class="d-inline"
                                               onsubmit="return confirm('Delete this expense?')">
                                             @csrf
@@ -406,7 +410,7 @@
                                 </td>
                                 <td class="text-end fw-semibold" data-label="Amount">{{ $group->formatMoney($settlement->amount) }}</td>
                                 <td class="text-end cell-actions">
-                                    @if ($isOwner || $settlement->wasCreatedBy(auth()->user()))
+                                    @if ($settlement->canBeDeletedBy(auth()->user(), $isOwner))
                                         <form method="POST" action="{{ route('groups.settlements.destroy', [$group, $settlement]) }}"
                                               onsubmit="return confirm('Delete this payment?')">
                                             @csrf

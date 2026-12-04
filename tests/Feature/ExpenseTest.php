@@ -176,7 +176,7 @@ class ExpenseTest extends TestCase
         $this->assertSame('Hotel (fixed)', $log->properties['after']['title']);
     }
 
-    public function test_deleting_an_expense_removes_its_shares_and_logs_it(): void
+    public function test_deleting_an_expense_hides_it_keeps_the_record_and_logs_it(): void
     {
         $this->post(route('groups.expenses.store', $this->group), $this->payload());
         $expense = Expense::firstOrFail();
@@ -184,8 +184,9 @@ class ExpenseTest extends TestCase
         $this->delete(route('groups.expenses.destroy', [$this->group, $expense]))
             ->assertRedirect(route('groups.show', $this->group));
 
-        $this->assertDatabaseCount('expenses', 0);
-        $this->assertDatabaseCount('expense_shares', 0);
+        $this->assertSoftDeleted($expense);
+        $this->assertSame(0, Expense::count());
+        $this->assertTrue($expense->shares()->exists());
         $this->assertSame('Hotel', $this->group->activityLogs()->where('action', 'expense.deleted')->firstOrFail()->properties['title']);
     }
 

@@ -111,14 +111,14 @@ class ReceiptAndCommentTest extends TestCase
         Storage::disk('local')->assertMissing($second);
     }
 
-    public function test_deleting_an_expense_removes_its_receipt_file(): void
+    public function test_deleting_an_expense_keeps_its_receipt_file(): void
     {
         $expense = $this->expenseWithReceipt();
         $path = $expense->receipt_path;
 
         $this->delete(route('groups.expenses.destroy', [$this->group, $expense]));
 
-        Storage::disk('local')->assertMissing($path);
+        Storage::disk('local')->assertExists($path);
     }
 
     public function test_an_expense_without_a_receipt_returns_404_for_the_receipt_url(): void
@@ -167,11 +167,11 @@ class ReceiptAndCommentTest extends TestCase
         $this->assertModelExists($comment);
 
         $this->actingAs($this->alice)->delete(route('groups.expenses.comments.destroy', [$this->group, $expense, $comment]))->assertRedirect();
-        $this->assertModelMissing($comment);
+        $this->assertSoftDeleted($comment);
 
         $second = ExpenseComment::factory()->create(['expense_id' => $expense->id, 'user_id' => $this->alice->id]);
-        $this->actingAs($this->owner)->delete(route('groups.expenses.comments.destroy', [$this->group, $expense, $second]))->assertRedirect();
-        $this->assertModelMissing($second);
+        $this->actingAs($this->owner)->delete(route('groups.expenses.comments.destroy', [$this->group, $expense, $second]))->assertForbidden();
+        $this->assertModelExists($second);
     }
 
     public function test_comment_text_is_escaped(): void

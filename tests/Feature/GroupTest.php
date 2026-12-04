@@ -99,11 +99,12 @@ class GroupTest extends TestCase
 
         $this->delete(route('groups.destroy', $group))->assertRedirect(route('groups.index'));
 
-        $this->assertDatabaseCount('expense_groups', 0);
-        $this->assertDatabaseCount('members', 0);
-        $this->assertDatabaseCount('expenses', 0);
-        $this->assertDatabaseCount('expense_shares', 0);
-        $this->assertDatabaseCount('expense_group_user', 0);
+        $this->assertSoftDeleted($group);
+        $this->assertSoftDeleted($expense);
+        $this->assertSame(0, ExpenseGroup::count());
+        $this->assertDatabaseCount('members', 1);
+        $this->assertDatabaseCount('expense_shares', 1);
+        $this->get(route('groups.show', $group))->assertNotFound();
     }
 
     public function test_only_the_owner_can_delete_a_group(): void

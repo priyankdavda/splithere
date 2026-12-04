@@ -1,28 +1,75 @@
 <x-layout title="Groups">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <div>
-            <h1 class="h3 mb-0">Hi {{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }} 👋</h1>
-            <div class="text-muted">Your groups</div>
+    @php
+        $settledCount = $groups->filter(fn ($group): bool => abs($group->my_balance) < 0.005)->count();
+        $settledPercent = $groups->isEmpty() ? 0 : (int) round($settledCount / $groups->count() * 100);
+    @endphp
+
+    <div class="row g-3 mb-3">
+        <div class="col-lg-8">
+            <div class="card h-100 greet-card">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div class="d-flex justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="text-muted" data-greeting>Hello,</div>
+                            <h1 class="display-name mb-1">{{ \Illuminate\Support\Str::before(auth()->user()->name, ' ') }}</h1>
+                            <div class="text-muted">Split smart. Settle up easy.</div>
+                        </div>
+                        <span class="time-chip" data-clock>--:--</span>
+                    </div>
+                    <svg class="greet-wave" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
+                        <defs><linearGradient id="wave" x1="0" x2="1"><stop offset="0" stop-color="#3b82f6" stop-opacity="0"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+                        <path d="M0 55 C40 40 60 62 100 48 S160 14 200 30 S260 56 300 34 S370 10 400 18" fill="none" stroke="url(#wave)" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+            </div>
         </div>
-        <a href="{{ route('groups.create') }}" class="btn btn-primary">+ New group</a>
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-body d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="fw-bold" data-date>&nbsp;</div>
+                        <div class="text-muted" data-weekday>&nbsp;</div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-2 mt-3">
+                        <div class="text-muted small">{{ $groups->count() }} {{ \Illuminate\Support\Str::plural('group', $groups->count()) }}</div>
+                        <a href="{{ route('groups.create') }}" class="btn btn-primary btn-sm">+ New group</a>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 
     @if ($groups->isNotEmpty())
         <div class="row g-3 mb-4">
-            @foreach ($overall as $currency => $totals)
-                <div class="col-md-6">
-                    <div class="stat-tile"><div class="d-flex justify-content-between">
-                        <div>
-                            <div class="text-muted small">You are owed @if (count($overall) > 1)({{ $currency }})@endif</div>
-                            <div class="h4 mb-0 text-success">{{ $currency }} {{ number_format($totals['get'], 2) }}</div>
+            <div class="col-lg-8">
+                <div class="row g-3 h-100">
+                    @foreach ($overall as $currency => $totals)
+                        <div class="{{ count($overall) > 1 ? 'col-12' : 'col-sm-6' }}">
+                            <div class="stat-tile">
+                                <div class="text-muted small">You are owed @if (count($overall) > 1)({{ $currency }})@endif</div>
+                                <div class="h3 mb-0 text-success">{{ $currency }} {{ number_format($totals['get'], 2) }}</div>
+                            </div>
                         </div>
-                        <div class="text-end">
-                            <div class="text-muted small">You owe</div>
-                            <div class="h4 mb-0 text-danger">{{ $currency }} {{ number_format($totals['owe'], 2) }}</div>
+                        <div class="{{ count($overall) > 1 ? 'col-12' : 'col-sm-6' }}">
+                            <div class="stat-tile">
+                                <div class="text-muted small">You owe @if (count($overall) > 1)({{ $currency }})@endif</div>
+                                <div class="h3 mb-0 text-danger">{{ $currency }} {{ number_format($totals['owe'], 2) }}</div>
+                            </div>
                         </div>
-                    </div></div>
+                    @endforeach
                 </div>
-            @endforeach
+            </div>
+            <div class="col-lg-4">
+                <div class="card h-100">
+                    <div class="card-body d-flex align-items-center justify-content-between gap-3">
+                        <div>
+                            <div class="fw-bold">Settled up</div>
+                            <div class="text-muted small">{{ $settledCount }} of {{ $groups->count() }} {{ \Illuminate\Support\Str::plural('group', $groups->count()) }}</div>
+                        </div>
+                        <div class="ring" style="--p: {{ $settledPercent }}" role="img" aria-label="{{ $settledPercent }} percent of your groups are settled"><span>{{ $settledPercent }}%</span></div>
+                    </div>
+                </div>
+            </div>
         </div>
     @endif
 

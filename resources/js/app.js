@@ -55,3 +55,39 @@ window.addEventListener('pageshow', (event) => {
         });
     }
 });
+
+// Dashboard greeting, date and clock use the visitor's own time, not the server's.
+(function () {
+    const greeting = document.querySelector('[data-greeting]');
+    const clock = document.querySelector('[data-clock]');
+    const date = document.querySelector('[data-date]');
+    const weekday = document.querySelector('[data-weekday]');
+
+    if (!greeting && !clock && !date) {
+        return;
+    }
+
+    const tick = () => {
+        const now = new Date();
+        const hour = now.getHours();
+
+        if (greeting) {
+            greeting.textContent = (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening') + ',';
+        }
+
+        if (clock) {
+            clock.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        if (date) {
+            date.textContent = now.toLocaleDateString([], { day: 'numeric', month: 'long', year: 'numeric' });
+        }
+
+        if (weekday) {
+            weekday.textContent = now.toLocaleDateString([], { weekday: 'long' });
+        }
+    };
+
+    tick();
+    setInterval(tick, 30000);
+})();

@@ -28,12 +28,12 @@
     "src": "_instrument-sans-600-normal-B9e8oLYv.woff"
   },
   "resources/js/app.js": {
-    "file": "assets/app-DFsDuC1u.js",
+    "file": "assets/app-QvrOQMZ5.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-BWyVz5ak.css"
+      "assets/app-dmH5NXaP.css"
     ]
   }
 }

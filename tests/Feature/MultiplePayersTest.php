@@ -189,14 +189,15 @@ class MultiplePayersTest extends TestCase
         $this->assertSame(['Asha' => 600.0, 'Bala' => 0.0, 'Charu' => -600.0], $this->balances());
     }
 
-    public function test_deleting_the_expense_removes_its_payer_rows(): void
+    public function test_a_deleted_expense_no_longer_counts_but_its_payer_rows_are_kept(): void
     {
         $this->post(route('groups.expenses.store', $this->group), $this->payload());
         $expense = Expense::firstOrFail();
 
         $this->delete(route('groups.expenses.destroy', [$this->group, $expense]));
 
-        $this->assertDatabaseCount('expense_payers', 0);
+        $this->assertSoftDeleted($expense);
+        $this->assertDatabaseCount('expense_payers', 2);
         $this->assertSame(['Asha' => 0.0, 'Bala' => 0.0, 'Charu' => 0.0], $this->balances());
     }
 

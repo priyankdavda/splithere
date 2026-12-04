@@ -189,7 +189,7 @@ class SettlementAndBalanceTest extends TestCase
         $this->delete(route('groups.settlements.destroy', [$this->group, $settlement]))
             ->assertRedirect(route('groups.show', $this->group));
 
-        $this->assertModelMissing($settlement);
+        $this->assertSoftDeleted($settlement);
         $this->assertSame(['A' => 200.0, 'B' => -100.0, 'C' => -100.0], $this->balances());
         $this->assertDatabaseHas('activity_logs', ['expense_group_id' => $this->group->id, 'action' => 'settlement.deleted']);
     }

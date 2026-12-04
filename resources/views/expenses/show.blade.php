@@ -70,7 +70,7 @@
                         <li class="list-group-item">
                             <div class="d-flex justify-content-between">
                                 <span class="small"><strong>{{ $comment->user?->name ?? 'Someone' }}</strong> <span class="text-muted">· {{ $comment->created_at->diffForHumans() }}</span></span>
-                                @if ($isOwner || $comment->user_id === auth()->id())
+                                @if ($comment->user_id === auth()->id())
                                     <form method="POST" action="{{ route('groups.expenses.comments.destroy', [$group, $expense, $comment]) }}"
                                           onsubmit="return confirm('Delete this comment?')">
                                         @csrf

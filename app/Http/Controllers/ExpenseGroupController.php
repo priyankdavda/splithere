@@ -21,7 +21,8 @@ class ExpenseGroupController extends Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('can:view,group', only: ['show', 'edit', 'update']),
+            new Middleware('can:view,group', only: ['show']),
+            new Middleware('can:update,group', only: ['edit', 'update']),
             new Middleware('can:delete,group', only: ['destroy']),
         ];
     }

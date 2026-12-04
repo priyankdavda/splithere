@@ -1058,3 +1058,679 @@ svg {
         display: none !important;
     }
 }
+
+// ===========================================================================
+// LIQUID GLASS THEME (final layer: overrides everything above)
+//   - frosted translucent surfaces with a specular sheen
+//   - slow-drifting blue / violet / orange glow behind the app
+//   - left icon rail on desktop, floating bottom bar on phones
+//   - dark and light modes
+// ===========================================================================
+
+:root {
+    --g-primary: linear-gradient(135deg, #3b82f6 0%, #6366f1 52%, #8b5cf6 100%);
+    --g-ocean: linear-gradient(135deg, #38bdf8 0%, #3b82f6 100%);
+    --g-sunset: linear-gradient(135deg, #fb7185 0%, #f97316 100%);
+    --sh-gradient: var(--g-primary);
+
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-bg-strong: rgba(255, 255, 255, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.75);
+    --glass-edge: rgba(15, 23, 42, 0.07);
+    --glass-shadow: 0 10px 34px rgba(49, 65, 140, 0.13);
+    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0) 38%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.25) 100%);
+    --glass-blur: blur(22px) saturate(170%);
+    --field-bg: rgba(255, 255, 255, 0.7);
+    --ambient-base: #eaeefb;
+    --radius-glass: 1.35rem;
+}
+
+[data-bs-theme='dark'] {
+    --g-primary: linear-gradient(135deg, #2563eb 0%, #4f46e5 52%, #7c3aed 100%);
+    --sh-gradient: var(--g-primary);
+
+    --bs-body-bg: #060913;
+    --bs-body-bg-rgb: 6, 9, 19;
+    --bs-body-color: #e7ebf7;
+    --bs-body-color-rgb: 231, 235, 247;
+    --bs-secondary-color: rgba(214, 222, 245, 0.62);
+    --bs-tertiary-bg: rgba(255, 255, 255, 0.06);
+    --bs-secondary-bg: rgba(255, 255, 255, 0.08);
+    --bs-border-color: rgba(255, 255, 255, 0.13);
+    --bs-border-color-translucent: rgba(255, 255, 255, 0.09);
+
+    --glass-bg: rgba(255, 255, 255, 0.055);
+    --glass-bg-strong: rgba(18, 24, 48, 0.82);
+    --glass-border: rgba(255, 255, 255, 0.13);
+    --glass-edge: rgba(0, 0, 0, 0.35);
+    --glass-shadow: 0 14px 44px rgba(0, 0, 0, 0.5);
+    --glass-sheen: linear-gradient(135deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 36%, rgba(255, 255, 255, 0) 72%, rgba(255, 255, 255, 0.05) 100%);
+    --field-bg: rgba(255, 255, 255, 0.06);
+    --ambient-base: #05070f;
+}
+
+body {
+    background: var(--ambient-base);
+    background-image: none;
+    color: var(--bs-body-color);
+}
+
+// Glow behind everything. It drifts slowly; reduced-motion users get it still.
+.ambient {
+    position: fixed;
+    inset: -12%;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(38rem 30rem at 12% 8%, rgba(59, 130, 246, 0.34), transparent 65%),
+        radial-gradient(34rem 28rem at 92% 38%, rgba(249, 115, 22, 0.24), transparent 65%),
+        radial-gradient(40rem 30rem at 40% 105%, rgba(139, 92, 246, 0.26), transparent 65%);
+    animation: ambient-drift 28s ease-in-out infinite alternate;
+}
+
+[data-bs-theme='light'] .ambient {
+    background:
+        radial-gradient(38rem 30rem at 12% 8%, rgba(59, 130, 246, 0.26), transparent 65%),
+        radial-gradient(34rem 28rem at 92% 38%, rgba(251, 146, 60, 0.22), transparent 65%),
+        radial-gradient(40rem 30rem at 40% 105%, rgba(167, 139, 250, 0.26), transparent 65%);
+}
+
+@keyframes ambient-drift {
+    to {
+        transform: translate3d(-3%, 2.5%, 0) scale(1.07);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ambient {
+        animation: none;
+    }
+
+    * {
+        transition-duration: 0.01ms !important;
+    }
+}
+
+// Shared frosted-glass surface -----------------------------------------------
+
+.card,
+.stat-tile,
+.list-group-item,
+.section-nav a,
+.dropdown-menu,
+.modal-content,
+.alert,
+.auth-aside + .card,
+.quick-note,
+.more-options {
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+.card,
+.stat-tile {
+    --bs-card-bg: var(--glass-bg);
+    --bs-card-cap-bg: transparent;
+    position: relative;
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-glass);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    color: var(--bs-body-color);
+
+    // Specular highlight that makes the pane look like curved glass.
+    &::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: var(--glass-sheen);
+        pointer-events: none;
+    }
+}
+
+// A glass pane's blur makes it a stacking layer, so an open menu must rise above its neighbours.
+.card:has(.show),
+.stat-tile:has(.show) {
+    z-index: 6;
+}
+
+.card > .card-header,
+.card > .card-body,
+.card > .card-footer,
+.card > .list-group {
+    position: relative;
+    z-index: 1;
+}
+
+.stat-tile {
+    &::before {
+        height: 3px;
+        border-radius: var(--radius-glass) var(--radius-glass) 0 0;
+        opacity: 0.9;
+    }
+}
+
+.card-header,
+.card-footer {
+    border-color: var(--glass-edge);
+}
+
+.list-group-item {
+    background: transparent;
+    border-color: var(--bs-border-color-translucent);
+    color: inherit;
+}
+
+.card .list-group-item {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+.table {
+    --bs-table-color: inherit;
+    --bs-table-striped-bg: rgba(255, 255, 255, 0.04);
+    --bs-table-hover-bg: rgba(99, 102, 241, 0.08);
+    --bs-table-border-color: var(--bs-border-color-translucent);
+}
+
+.table-soft {
+    --bs-table-bg: rgba(255, 255, 255, 0.07);
+}
+
+.dropdown-menu {
+    --bs-dropdown-bg: var(--glass-bg-strong);
+    --bs-dropdown-border-color: var(--glass-border);
+    --bs-dropdown-link-hover-bg: rgba(99, 102, 241, 0.14);
+    --bs-dropdown-link-color: var(--bs-body-color);
+    --bs-dropdown-link-hover-color: var(--bs-body-color);
+    --bs-dropdown-divider-bg: var(--glass-edge);
+    --bs-dropdown-color: var(--bs-body-color);
+    border-radius: 1.1rem;
+    box-shadow: var(--glass-shadow);
+}
+
+.modal-content {
+    background: var(--glass-bg-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--radius-glass);
+}
+
+.alert {
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 1rem;
+}
+
+// Fields -----------------------------------------------------------------------
+
+.form-control,
+.form-select,
+.input-group-text {
+    background-color: var(--field-bg);
+    border-color: var(--bs-border-color);
+    border-radius: 0.85rem;
+    color: var(--bs-body-color);
+
+    &:focus {
+        background-color: var(--field-bg);
+        border-color: rgba(99, 102, 241, 0.7);
+        box-shadow: 0 0 0 0.22rem rgba(99, 102, 241, 0.22);
+        color: var(--bs-body-color);
+    }
+
+    &::placeholder {
+        color: var(--bs-secondary-color);
+    }
+}
+
+[data-bs-theme='dark'] .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23c7d0ee' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+}
+
+[data-bs-theme='dark'] option {
+    background: #121830;
+    color: #e7ebf7;
+}
+
+.btn {
+    border-radius: 0.9rem;
+}
+
+.btn-outline-secondary,
+.btn-outline-primary,
+.btn-outline-danger,
+.btn-light {
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--bs-body-color);
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-bg: rgba(255, 255, 255, 0.12);
+    --bs-btn-hover-color: var(--bs-body-color);
+    --bs-btn-hover-border-color: var(--glass-border);
+    --bs-btn-active-bg: rgba(255, 255, 255, 0.16);
+    --bs-btn-active-color: var(--bs-body-color);
+    background: var(--glass-bg);
+}
+
+.btn-primary {
+    box-shadow: 0 8px 22px rgba(79, 70, 229, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+// Top bar -------------------------------------------------------------------------
+
+.app-nav {
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border-bottom: 1px solid var(--glass-border);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+
+    &::after {
+        display: none;
+    }
+}
+
+.brand-mark {
+    background: var(--g-primary);
+    box-shadow: 0 6px 16px rgba(79, 70, 229, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+// Left rail (desktop) / floating bottom bar (phone) -----------------------------------
+
+.rail {
+    position: fixed;
+    z-index: 1045;
+    display: flex;
+    background: var(--glass-bg);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.rail-links {
+    display: flex;
+}
+
+.rail-link {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background: transparent;
+    color: var(--bs-secondary-color);
+    font-size: 1.15rem;
+    text-decoration: none;
+    transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease;
+
+    .rail-text {
+        font-size: 0.66rem;
+        font-weight: 600;
+        line-height: 1;
+    }
+
+    &:hover {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--bs-body-color);
+    }
+
+    &.is-active {
+        background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), rgba(139, 92, 246, 0.22));
+        border-color: rgba(96, 165, 250, 0.45);
+        box-shadow: 0 0 22px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+        color: #60a5fa;
+    }
+}
+
+[data-bs-theme='light'] .rail-link.is-active {
+    color: #3157d5;
+}
+
+.rail-brand {
+    display: none;
+}
+
+@include media-breakpoint-up(lg) {
+    .rail {
+        top: 0.9rem;
+        bottom: 0.9rem;
+        left: 0.9rem;
+        width: 4.6rem;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 0;
+        border-radius: 1.6rem;
+    }
+
+    .rail-brand {
+        display: block;
+        text-decoration: none;
+
+        .brand-mark {
+            width: 2.6rem;
+            height: 2.6rem;
+            font-size: 1.2rem;
+        }
+    }
+
+    .rail-links {
+        flex-direction: column;
+        gap: 0.6rem;
+    }
+
+    .rail-link {
+        width: 3.2rem;
+        height: 3.2rem;
+    }
+
+    body.has-rail .app-nav,
+    body.has-rail main,
+    body.has-rail footer {
+        margin-left: 5.9rem;
+    }
+
+    body.has-rail .app-nav .navbar-brand {
+        display: none !important;
+    }
+
+    body.has-rail .app-nav .container {
+        justify-content: flex-end;
+    }
+
+    .fab {
+        left: 6.9rem !important;
+        bottom: 1.4rem !important;
+    }
+}
+
+@include media-breakpoint-down(lg) {
+    .rail {
+        left: 0.75rem;
+        right: 0.75rem;
+        bottom: calc(0.7rem + env(safe-area-inset-bottom, 0px));
+        height: 4.1rem;
+        padding: 0.35rem;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-around;
+        border-radius: 1.5rem;
+    }
+
+    .rail-links {
+        flex: 1;
+        justify-content: space-around;
+    }
+
+    .rail-link {
+        flex: 1;
+        height: 3.3rem;
+        max-width: 5.5rem;
+
+        .rail-text {
+            font-size: 0.64rem;
+        }
+    }
+
+    .rail-theme {
+        flex: none;
+        width: 3.6rem;
+    }
+
+    .fab {
+        left: 1rem !important;
+        bottom: calc(5.7rem + env(safe-area-inset-bottom, 0px)) !important;
+        width: 3.3rem !important;
+        height: 3.3rem !important;
+    }
+
+    main.container,
+    footer {
+        padding-bottom: 8rem !important;
+    }
+
+    footer {
+        padding-bottom: 7rem !important;
+    }
+}
+
+// Dashboard widgets --------------------------------------------------------------
+
+.display-name {
+    font-size: clamp(2rem, 5vw, 2.9rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.greet-card .card-body {
+    min-height: 11.5rem;
+}
+
+.greet-wave {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.4rem;
+    width: min(62%, 26rem);
+    height: 4.5rem;
+    filter: drop-shadow(0 0 8px rgba(96, 165, 250, 0.7));
+    pointer-events: none;
+}
+
+.time-chip {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid var(--glass-border);
+    border-radius: 999px;
+    background: var(--glass-bg);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.ring {
+    --size: 5.6rem;
+    position: relative;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background: conic-gradient(#38bdf8, #6366f1 calc(var(--p) * 0.6%), #a855f7 calc(var(--p) * 1%), rgba(127, 140, 180, 0.2) 0);
+    filter: drop-shadow(0 0 10px rgba(99, 102, 241, 0.45));
+
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0.5rem;
+        border-radius: 50%;
+        background: var(--glass-bg-strong);
+    }
+
+    span {
+        position: relative;
+        font-size: 1.2rem;
+        font-weight: 700;
+    }
+}
+
+// Group page banner, cards and chips ----------------------------------------------
+
+.hero {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: var(--radius-glass);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 45%),
+        var(--g-primary);
+    box-shadow: 0 18px 44px rgba(59, 90, 230, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.auth-aside {
+    border-radius: var(--radius-glass);
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 45%),
+        var(--g-primary);
+}
+
+.group-card {
+    &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 22px 50px rgba(59, 90, 230, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .group-card-accent {
+        position: relative;
+        z-index: 1;
+        border-radius: var(--radius-glass) var(--radius-glass) 0 0;
+    }
+}
+
+.section-nav a {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+    box-shadow: none;
+    color: var(--bs-body-color);
+
+    &:hover {
+        border-color: transparent;
+        color: #fff;
+    }
+}
+
+.balance-card {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.12)), var(--glass-bg);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+}
+
+.quick-note,
+.more-options {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+}
+
+.more-options {
+    border-style: dashed;
+}
+
+.cat-icon {
+    background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(139, 92, 246, 0.16));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.avatar-stack .avatar {
+    border-color: rgba(255, 255, 255, 0.55);
+}
+
+.bell-menu {
+    overflow: hidden;
+    border-radius: 1.2rem;
+}
+
+.bell-item.is-unread {
+    background: linear-gradient(90deg, rgba(59, 130, 246, 0.16), rgba(139, 92, 246, 0.07));
+    box-shadow: inset 3px 0 0 #60a5fa;
+}
+
+.fab {
+    background: var(--g-primary);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    box-shadow: 0 14px 34px rgba(59, 90, 230, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.nav-tabs,
+.nav-pills {
+    --bs-nav-link-color: var(--bs-body-color);
+}
+
+.badge.text-bg-secondary,
+.badge.text-bg-light {
+    background: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border);
+    color: var(--bs-body-color) !important;
+}
+
+.text-muted {
+    color: var(--bs-secondary-color) !important;
+}
+
+.bg-body,
+.bg-body-tertiary,
+.bg-light {
+    background: var(--glass-bg) !important;
+}
+
+hr {
+    border-color: var(--glass-edge);
+    opacity: 1;
+}
+
+// The banner must not clip its "More" menu, so its decorative circles are painted as backgrounds
+// instead of pseudo-elements that needed overflow: hidden.
+.hero {
+    z-index: 6;
+    overflow: visible;
+    background:
+        radial-gradient(circle at calc(100% + 1rem) -1rem, rgba(255, 255, 255, 0.16) 0 8rem, transparent 8.05rem),
+        radial-gradient(circle at -2rem calc(100% + 3rem), rgba(255, 255, 255, 0.1) 0 8rem, transparent 8.05rem),
+        linear-gradient(135deg, rgba(255, 255, 255, 0.22), transparent 45%),
+        var(--g-primary);
+
+    &::before,
+    &::after {
+        display: none;
+    }
+}
+
+// Phones: calmer blur (cheaper) and tighter panes ------------------------------------
+
+@include media-breakpoint-down(md) {
+    :root {
+        --radius-glass: 1.15rem;
+        --glass-blur: blur(16px) saturate(160%);
+    }
+
+    .greet-wave {
+        width: 70%;
+        height: 3.4rem;
+    }
+
+    .greet-card .card-body {
+        min-height: 9.5rem;
+    }
+
+    .ring {
+        --size: 4.8rem;
+    }
+}
+
+@media print {
+    .ambient,
+    .rail {
+        display: none !important;
+    }
+
+    body.has-rail .app-nav,
+    body.has-rail main,
+    body.has-rail footer {
+        margin-left: 0 !important;
+    }
+
+    .card,
+    .stat-tile {
+        background: #fff !important;
+        border-color: #ddd;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    .card::after,
+    .stat-tile::after {
+        display: none;
+    }
+}

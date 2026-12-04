@@ -7,11 +7,12 @@ use Database\Factories\SettlementFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Settlement extends Model
 {
     /** @use HasFactory<SettlementFactory> */
-    use HasCreator, HasFactory;
+    use HasCreator, HasFactory, SoftDeletes;
 
     protected $fillable = ['from_member_id', 'to_member_id', 'amount', 'settled_on', 'note', 'created_by'];
 

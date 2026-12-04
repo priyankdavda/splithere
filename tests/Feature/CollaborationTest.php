@@ -86,16 +86,40 @@ class CollaborationTest extends TestCase
         $this->assertSame($this->alice->id, $expense->fresh()->created_by);
 
         $this->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertRedirect();
-        $this->assertModelMissing($expense);
+        $this->assertSoftDeleted($expense);
     }
 
-    public function test_the_owner_can_change_anyones_expense(): void
+    public function test_the_owner_can_edit_but_not_delete_someone_elses_expense(): void
     {
         $expense = Expense::factory()->for($this->group)->create(['paid_by_member_id' => $this->aliceMember->id, 'created_by' => $this->alice->id]);
 
         $this->actingAs($this->owner)->get(route('groups.expenses.edit', [$this->group, $expense]))->assertOk();
-        $this->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertRedirect();
-        $this->assertModelMissing($expense);
+        $this->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertForbidden();
+        $this->assertModelExists($expense);
+    }
+
+    public function test_only_the_owner_can_edit_the_group(): void
+    {
+        $editUrl = route('groups.edit', $this->group);
+
+        $this->actingAs($this->alice)->get(route('groups.show', $this->group))->assertOk()->assertDontSee($editUrl, false);
+        $this->get($editUrl)->assertForbidden();
+        $this->put(route('groups.update', $this->group), ['name' => 'Renamed', 'currency' => '$'])->assertForbidden();
+        $this->assertNotSame('Renamed', $this->group->fresh()->name);
+
+        $this->actingAs($this->owner)->get(route('groups.show', $this->group))->assertSee($editUrl, false);
+        $this->get($editUrl)->assertOk();
+        $this->put(route('groups.update', $this->group), ['name' => 'Renamed', 'currency' => '$'])->assertSessionHasNoErrors();
+        $this->assertSame('Renamed', $this->group->fresh()->name);
+    }
+
+    public function test_the_owner_can_delete_old_expenses_that_have_no_recorded_author(): void
+    {
+        $expense = Expense::factory()->for($this->group)->create(['paid_by_member_id' => $this->aliceMember->id, 'created_by' => null]);
+
+        $this->actingAs($this->bob)->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertForbidden();
+        $this->actingAs($this->owner)->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertRedirect();
+        $this->assertSoftDeleted($expense);
     }
 
     public function test_edit_and_delete_buttons_are_only_shown_to_those_allowed(): void
@@ -107,12 +131,14 @@ class CollaborationTest extends TestCase
         ]);
         $editUrl = route('groups.expenses.edit', [$this->group, $expense]);
 
-        $this->actingAs($this->alice)->get(route('groups.show', $this->group))->assertSee($editUrl, false);
-        $this->actingAs($this->owner)->get(route('groups.show', $this->group))->assertSee($editUrl, false);
-        $this->actingAs($this->bob)->get(route('groups.show', $this->group))->assertSee('Alice dinner')->assertDontSee($editUrl, false);
+        $deleteButton = "confirm('Delete this expense?')";
+
+        $this->actingAs($this->alice)->get(route('groups.show', $this->group))->assertSee($editUrl, false)->assertSee($deleteButton, false);
+        $this->actingAs($this->owner)->get(route('groups.show', $this->group))->assertSee($editUrl, false)->assertDontSee($deleteButton, false);
+        $this->actingAs($this->bob)->get(route('groups.show', $this->group))->assertSee('Alice dinner')->assertDontSee($editUrl, false)->assertDontSee($deleteButton, false);
     }
 
-    public function test_payments_can_be_deleted_only_by_who_recorded_them_or_the_owner(): void
+    public function test_payments_can_be_deleted_only_by_who_recorded_them(): void
     {
         $this->actingAs($this->alice)->post(route('groups.settlements.store', $this->group), [
             'from_member_id' => $this->aliceMember->id,
@@ -125,9 +151,11 @@ class CollaborationTest extends TestCase
 
         $this->actingAs($this->bob)->delete(route('groups.settlements.destroy', [$this->group, $settlement]))->assertForbidden();
         $this->assertModelExists($settlement);
+        $this->actingAs($this->owner)->delete(route('groups.settlements.destroy', [$this->group, $settlement]))->assertForbidden();
+        $this->assertModelExists($settlement);
 
         $this->actingAs($this->alice)->delete(route('groups.settlements.destroy', [$this->group, $settlement]))->assertRedirect();
-        $this->assertModelMissing($settlement);
+        $this->assertSoftDeleted($settlement);
     }
 
     public function test_people_can_no_longer_be_added_by_typing_a_name(): void

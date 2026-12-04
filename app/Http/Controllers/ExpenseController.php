@@ -134,11 +134,8 @@ class ExpenseController extends Controller implements HasMiddleware
     {
         $snapshot = $this->snapshot($expense);
 
+        // Soft delete: the row and its receipt file stay for our records.
         $expense->delete();
-
-        if ($expense->receipt_path !== null) {
-            Storage::disk('local')->delete($expense->receipt_path);
-        }
 
         $group->logActivity(
             'expense.deleted',

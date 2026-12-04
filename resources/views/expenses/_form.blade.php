@@ -35,12 +35,12 @@
     @if ($quick)
         <div class="col-12" id="quick-summary">
             <div class="quick-note">
-                <span>⚡ Quick add: paid by <strong>{{ $defaultPayerName ?? 'you' }}</strong>, split equally between <strong>everyone ({{ $members->count() }})</strong>, dated <strong>today</strong>.</span>
+                <span>⚡ Quick add: paid by <strong>{{ $defaultPayerName ?? 'you' }}</strong>. Check the date and who shares it below.</span>
                 <button type="button" class="btn btn-sm btn-outline-primary" id="toggle-advanced">Customize</button>
             </div>
         </div>
     @endif
-    <div class="col-12 col-md-6" data-adv>
+    <div class="col-12 col-md-6">
         <label for="expense_date" class="form-label">Date</label>
         <input type="date" name="expense_date" id="expense_date" value="{{ old('expense_date', $expense?->expense_date?->toDateString() ?? now()->toDateString()) }}"
                class="form-control @error('expense_date') is-invalid @enderror" required>
@@ -98,8 +98,8 @@
         </div>
     </div>
 
-    <div class="col-12 mt-4" data-adv>
-        <div class="step-title"><span class="step-num">3</span> Who shares it?</div>
+    <div class="col-12 mt-4">
+        <div class="step-title"><span class="step-num" id="share-step-num">3</span> Who shares it?</div>
         <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
             <div class="small text-muted">Split</div>
             <div class="btn-group btn-group-sm" role="group" aria-label="Split type">
@@ -219,6 +219,10 @@
 
         function setAdvanced(show) {
             advanced.forEach(el => el.classList.toggle('d-none', !show));
+            const shareStep = form.querySelector('#share-step-num');
+            if (shareStep) {
+                shareStep.textContent = show ? '3' : '2';
+            }
             if (advancedToggle) {
                 advancedToggle.textContent = show ? 'Back to quick mode' : 'Customize';
                 advancedToggle.dataset.open = show ? '1' : '';

@@ -17,8 +17,13 @@ class ExpensePolicy
         return $group->hasAccess($user) && ($expense->wasCreatedBy($user) || $group->isOwnedBy($user));
     }
 
+    /**
+     * Only the person who entered an expense can delete it, not even the group owner.
+     */
     public function delete(User $user, Expense $expense): bool
     {
-        return $this->update($user, $expense);
+        $group = $expense->expenseGroup;
+
+        return $group->hasAccess($user) && $expense->canBeDeletedBy($user, $group->isOwnedBy($user));
     }
 }
