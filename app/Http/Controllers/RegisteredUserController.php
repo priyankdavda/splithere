@@ -31,7 +31,7 @@ class RegisteredUserController extends Controller
             $user->forceFill(['photo_path' => $request->file('photo')->store('avatars', 'local')])->save();
         }
 
-        Auth::login($user);
+        Auth::login($user, remember: true);
         $request->session()->regenerate();
 
         return redirect()->intended(route('groups.index'));

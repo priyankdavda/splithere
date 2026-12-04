@@ -31,10 +31,7 @@
                                    class="form-control @error('password') is-invalid @enderror">
                             @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
                         </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="checkbox" name="remember" id="remember" value="1">
-                            <label class="form-check-label" for="remember">Keep me logged in</label>
-                        </div>
+                        <p class="small text-muted mb-3">You stay logged in on this phone until you log out.</p>
                         <button class="btn btn-primary w-100">Log in</button>
                     </form>
                     <p class="text-center small mt-3 mb-1"><a href="{{ route('password.request') }}">Forgot your password?</a></p>

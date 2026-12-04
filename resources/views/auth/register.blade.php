@@ -36,7 +36,7 @@
                             <input type="password" name="password" id="password" autocomplete="new-password" required
                                    class="form-control @error('password') is-invalid @enderror">
                             @error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                            <div class="form-text">At least 8 characters.</div>
+                            <div class="form-text">At least 6 characters (digits are fine).</div>
                         </div>
                         <div class="mb-3">
                             <label for="password_confirmation" class="form-label">Confirm password</label>

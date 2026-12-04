@@ -98,6 +98,35 @@ class CollaborationTest extends TestCase
         $this->assertModelExists($expense);
     }
 
+    public function test_the_owner_can_restore_deleted_expenses_and_payments_but_members_cannot(): void
+    {
+        $expense = Expense::factory()->for($this->group)->create(['title' => 'Lost dinner', 'paid_by_member_id' => $this->aliceMember->id, 'created_by' => $this->alice->id]);
+        $this->actingAs($this->alice)->delete(route('groups.expenses.destroy', [$this->group, $expense]))->assertRedirect();
+        $this->assertSoftDeleted($expense);
+
+        $restoreUrl = route('groups.deleted.expenses.restore', [$this->group, $expense]);
+
+        $this->actingAs($this->alice)->get(route('groups.deleted.index', $this->group))->assertForbidden();
+        $this->post($restoreUrl)->assertForbidden();
+        $this->assertSoftDeleted($expense);
+
+        $this->actingAs($this->owner)->get(route('groups.deleted.index', $this->group))->assertOk()->assertSee('Lost dinner');
+        $this->post($restoreUrl)->assertRedirect(route('groups.deleted.index', $this->group));
+        $this->assertNotSoftDeleted($expense);
+        $this->get(route('groups.show', $this->group))->assertSee('Lost dinner');
+        $this->assertSame('expense.restored', $this->group->activityLogs()->latest('id')->firstOrFail()->action);
+
+        $settlement = Settlement::factory()->for($this->group)->create([
+            'from_member_id' => $this->aliceMember->id,
+            'to_member_id' => $this->bobMember->id,
+            'created_by' => $this->alice->id,
+        ]);
+        $this->actingAs($this->alice)->delete(route('groups.settlements.destroy', [$this->group, $settlement]));
+        $this->actingAs($this->bob)->post(route('groups.deleted.settlements.restore', [$this->group, $settlement]))->assertForbidden();
+        $this->actingAs($this->owner)->post(route('groups.deleted.settlements.restore', [$this->group, $settlement]))->assertRedirect();
+        $this->assertNotSoftDeleted($settlement);
+    }
+
     public function test_only_the_owner_can_edit_the_group(): void
     {
         $editUrl = route('groups.edit', $this->group);

@@ -5,7 +5,9 @@ namespace Tests\Feature;
 use App\Models\ExpenseGroup;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Session\TokenMismatchException;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -104,6 +106,51 @@ class AuthTest extends TestCase
             ->assertRedirect(route('groups.show', $group));
 
         $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_login_is_permanent_until_the_person_logs_out(): void
+    {
+        $user = User::factory()->create(['password' => 'secret-pass-1']);
+
+        $response = $this->post(route('login'), ['email' => $user->email, 'password' => 'secret-pass-1']);
+
+        $this->assertNotEmpty($user->fresh()->remember_token);
+        $this->assertTrue(collect($response->headers->getCookies())->contains(fn ($cookie): bool => str_starts_with($cookie->getName(), 'remember_web_')));
+        $this->assertGreaterThanOrEqual(525600, config('session.lifetime'));
+
+        $this->post(route('logout'))->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
+    public function test_an_expired_form_token_sends_the_person_back_instead_of_logging_them_out(): void
+    {
+        Route::middleware('web')->post('/_expired-token-probe', fn () => throw new TokenMismatchException);
+
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->from('/groups')
+            ->post('/_expired-token-probe', ['note' => 'keep me', 'password' => 'secret'])
+            ->assertRedirect('/groups')
+            ->assertSessionHas('error')
+            ->assertSessionHasInput('note', 'keep me')
+            ->assertSessionMissing('_old_input.password');
+
+        $this->assertAuthenticatedAs($user);
+    }
+
+    public function test_a_six_digit_password_is_allowed_but_five_is_not(): void
+    {
+        $this->post(route('register'), ['name' => 'Six', 'email' => 'six@example.com', 'password' => '123456', 'password_confirmation' => '123456'])
+            ->assertSessionHasNoErrors()->assertRedirect(route('groups.index'));
+        $this->post(route('logout'));
+
+        $this->post(route('register'), ['name' => 'Five', 'email' => 'five@example.com', 'password' => '12345', 'password_confirmation' => '12345'])
+            ->assertSessionHasErrors('password');
+    }
+
+    public function test_the_footer_credits_omvantara(): void
+    {
+        $this->get(route('login'))->assertSee('Powered by')->assertSee('Omvantara');
     }
 
     public function test_wrong_credentials_are_rejected(): void

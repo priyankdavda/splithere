@@ -30,6 +30,7 @@
                         @if ($isOwner)
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{{ route('groups.edit', $group) }}">Edit group</a></li>
+                            <li><a class="dropdown-item" href="{{ route('groups.deleted.index', $group) }}">Deleted items</a></li>
                         @endif
                     </ul>
                 </div>

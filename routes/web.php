@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ActivityLogController;
+use App\Http\Controllers\DeletedItemController;
 use App\Http\Controllers\ExpenseCommentController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ExpenseGroupController;
@@ -71,5 +72,9 @@ Route::middleware('auth')->group(function () {
         Route::post('groups/{group}/join-requests/{joinRequest}/accept', [JoinRequestController::class, 'accept'])->name('groups.join-requests.accept');
         Route::post('groups/{group}/join-requests/{joinRequest}/decline', [JoinRequestController::class, 'decline'])->name('groups.join-requests.decline');
         Route::delete('groups/{group}/invite', [GroupInviteController::class, 'destroy'])->name('groups.invite.destroy');
+
+        Route::get('groups/{group}/deleted', [DeletedItemController::class, 'index'])->name('groups.deleted.index');
+        Route::post('groups/{group}/deleted/expenses/{expense}/restore', [DeletedItemController::class, 'restoreExpense'])->withTrashed()->name('groups.deleted.expenses.restore');
+        Route::post('groups/{group}/deleted/settlements/{settlement}/restore', [DeletedItemController::class, 'restoreSettlement'])->withTrashed()->name('groups.deleted.settlements.restore');
     });
 });

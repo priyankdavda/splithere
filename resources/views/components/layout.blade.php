@@ -86,13 +86,13 @@
 </nav>
 <main class="container pb-5">
     @if (session('status'))
-        <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <div class="alert alert-success alert-dismissible fade show border-0 shadow flash-toast" role="alert">
             {{ session('status') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
     @endif
     @if (session('error'))
-        <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm" role="alert">
+        <div class="alert alert-danger alert-dismissible fade show border-0 shadow flash-toast" role="alert">
             {{ session('error') }}
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
@@ -100,6 +100,9 @@
 
     {{ $slot }}
 </main>
-<footer class="text-center text-muted small pb-4 d-print-none">{{ config('app.name') }} · split bills, not friendships</footer>
+<footer class="text-center text-muted small pb-4 d-print-none">
+    <div>{{ config('app.name') }} · split bills, not friendships</div>
+    <div class="powered-by">Powered by <strong>Omvantara</strong></div>
+</footer>
 </body>
 </html>

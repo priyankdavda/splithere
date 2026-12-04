@@ -91,3 +91,42 @@ window.addEventListener('pageshow', (event) => {
     tick();
     setInterval(tick, 30000);
 })();
+
+// After a button press (delete, accept, add ...) the server sends us back to the same page.
+// Put the person back where they were instead of at the top, and let flash messages auto-hide.
+(function () {
+    const key = 'sh-scroll';
+
+    document.addEventListener('submit', (event) => {
+        const form = event.target;
+
+        if (event.defaultPrevented || (form.method || 'get').toLowerCase() === 'get') {
+            return;
+        }
+
+        try {
+            sessionStorage.setItem(key, JSON.stringify({ path: location.pathname, y: window.scrollY, at: Date.now() }));
+        } catch (e) {
+            // Storage is blocked: the page simply opens at the top.
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        let saved = null;
+
+        try {
+            saved = JSON.parse(sessionStorage.getItem(key) || 'null');
+            sessionStorage.removeItem(key);
+        } catch (e) {
+            saved = null;
+        }
+
+        if (saved && saved.path === location.pathname && Date.now() - saved.at < 20000 && saved.y > 0) {
+            window.scrollTo({ top: saved.y, left: 0, behavior: 'instant' });
+        }
+
+        document.querySelectorAll('.flash-toast').forEach((toast) => {
+            setTimeout(() => window.bootstrap.Alert.getOrCreateInstance(toast).close(), 4500);
+        });
+    });
+})();

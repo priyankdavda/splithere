@@ -22,7 +22,7 @@ class SessionController extends Controller
             'password' => ['required', 'string'],
         ]);
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt($credentials, remember: true)) {
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
             ]);

@@ -1687,6 +1687,32 @@ hr {
     }
 }
 
+// Flash messages float over the page, so they never push content down and are seen wherever you are.
+.flash-toast {
+    position: fixed;
+    top: 4.6rem;
+    left: 50%;
+    z-index: 1100;
+    width: min(32rem, calc(100vw - 1.5rem));
+    margin: 0 !important;
+    transform: translateX(-50%);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+}
+
+.powered-by {
+    margin-top: 0.2rem;
+    font-size: 0.78rem;
+    opacity: 0.8;
+
+    strong {
+        background: var(--g-primary);
+        background-clip: text;
+        -webkit-background-clip: text;
+        color: transparent;
+    }
+}
+
 // Phones: calmer blur (cheaper) and tighter panes ------------------------------------
 
 @include media-breakpoint-down(md) {
